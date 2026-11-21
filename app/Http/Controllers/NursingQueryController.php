@@ -19,7 +19,7 @@ class NursingQueryController extends Controller
                 ->orWhere([['sender_type',$type],['sender_id',$actor->id]])))
             ->latest()
             ->paginate(20);
-        $routePrefix = Auth::guard('nurse')->check() ? 'nurse.queries' : 'nursing.queries';
+        $routePrefix = 'nursing.queries';
         return view('parklane.nursing_queries.index', compact('queries', 'actor', 'routePrefix'));
     }
     public function create()
@@ -72,7 +72,7 @@ class NursingQueryController extends Controller
         ]);
         NursingHierarchy::audit($actor, 'query_submitted', $query);
         $recipient->notify(new \App\Notifications\NursingQueryReceived($query));
-        return redirect()->route(Auth::guard('nurse')->check() ? 'nurse.queries.index' : 'nursing.queries.index')->with('success', 'Query sent.');
+        return redirect()->route('nursing.queries.index')->with('success', 'Query sent.');
     }
     public function respond(Request $request, NursingQuery $query) {
         $actor = $this->actor();

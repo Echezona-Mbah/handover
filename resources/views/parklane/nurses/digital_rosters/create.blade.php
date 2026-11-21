@@ -1,6 +1,6 @@
 @include('parklane.nurses.head')
 @php
-  $oldSchedule = json_decode(old('schedule_json', '{}'), true) ?: [];
+  $oldSchedule = json_decode(old('schedule_json', json_encode($schedule ?? [])), true) ?: [];
   $nurseRosterData = $nurses->map(fn ($nurse) => [
       'id' => $nurse->id,
       'name' => $nurse->full_name,
@@ -24,18 +24,18 @@
   <div class="main-container">
     @include('parklane.nurses.sidebar')
     <div class="app-container">
-      <div class="app-hero-header"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{{ route('nurse.rosters.index') }}">Duty Rosters</a></li><li class="breadcrumb-item text-primary">Create monthly roster</li></ol></div>
+      <div class="app-hero-header"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{{ route('nurse.rosters.index') }}">Duty Rosters</a></li><li class="breadcrumb-item text-primary">{{ isset($roster) ? 'Edit roster' : 'Create monthly roster' }}</li></ol></div>
       <div class="app-body">
         @if($errors->any())<div class="alert alert-danger"><ul class="mb-0">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
-        <form id="roster-form" method="POST" action="{{ route('nurse.rosters.store') }}" class="card">
-          @csrf
+        <form id="roster-form" method="POST" action="{{ isset($roster) ? route('nurse.rosters.update', $roster) : route('nurse.rosters.store') }}" class="card">
+          @csrf @if(isset($roster)) @method('PUT') @endif
           <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
             <div><h5 class="card-title mb-1">Monthly ward duty roster</h5><small>{{ $hospital?->name ?? 'Hospital' }} · {{ $ward?->name ?? 'Ward' }}</small></div>
             <button type="button" class="btn btn-outline-secondary no-print" onclick="window.print()"><i class="ri-printer-line"></i> Print</button>
           </div>
           <div class="card-body">
             <div class="row gx-3 no-print">
-              <div class="col-lg-4 mb-3"><label class="form-label" for="title">Roster title</label><input id="title" name="title" class="form-control" value="{{ old('title') }}" placeholder="Optional; defaults to ward and period"></div>
+              <div class="col-lg-4 mb-3"><label class="form-label" for="title">Roster title</label><input id="title" name="title" class="form-control" value="{{ old('title', $roster->title ?? '') }}" placeholder="Optional; defaults to ward and period"></div>
               <div class="col-md-4 col-lg-3 mb-3"><label class="form-label" for="start_date">Period starts</label><input type="date" id="start_date" name="start_date" class="form-control" value="{{ old('start_date', $startDate->toDateString()) }}" required></div>
               <div class="col-md-4 col-lg-3 mb-3"><label class="form-label" for="end_date">Period ends (maximum 31 days)</label><input type="date" id="end_date" name="end_date" class="form-control" value="{{ old('end_date', $endDate->toDateString()) }}" required></div>
               <div class="col-md-4 col-lg-2 mb-3 d-flex align-items-end"><button type="button" class="btn btn-outline-primary w-100" id="refresh-period">Update dates</button></div>
@@ -47,7 +47,7 @@
             </div>
             <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
               <div><strong>{{ $ward?->name ?? 'Ward' }}</strong> · {{ $hospital?->name ?? 'Hospital' }}</div>
-              <div class="text-muted small">D Day · M Morning · A Afternoon · N Night · O Off · AL Annual Leave · SL Sick Leave</div>
+              <div class="text-muted small">DD Day Duty · N Night · O Off · AL Annual Leave · SL Sick Leave · CL Compassionate Leave · ML Maternity Leave · STL Study Leave · IYC International Year of the Child</div>
             </div>
             @if($nurses->isEmpty())
               <div class="alert alert-warning">There are no active nurses assigned to this ward.</div>
@@ -65,7 +65,7 @@
                         <tr data-nurse-row="{{ $nurse->id }}">
                           <th class="staff-name">{{ $nurse->full_name }}</th><td class="staff-id">{{ $nurse->license_number ?: '—' }}</td>
                           @foreach($days as $day)
-                            <td><select aria-label="{{ $nurse->full_name }} {{ $day->format('D j M') }}" data-nurse-id="{{ $nurse->id }}" data-duty-date="{{ $day->format('Y-m-d') }}"><option value="">—</option>@foreach(['D' => 'D Day', 'M' => 'M Morning', 'A' => 'A Afternoon', 'N' => 'N Night', 'O' => 'O Off', 'AL' => 'AL Annual leave', 'SL' => 'SL Sick leave'] as $value => $label)<option value="{{ $value }}" @selected(($oldSchedule[$nurse->id][$day->format('Y-m-d')] ?? '') === $value)>{{ $value }}</option>@endforeach</select></td>
+                            <td><select aria-label="{{ $nurse->full_name }} {{ $day->format('D j M') }}" data-nurse-id="{{ $nurse->id }}" data-duty-date="{{ $day->format('Y-m-d') }}"><option value="">—</option>@foreach(['DD' => 'DD Day Duty', 'N' => 'N Night', 'O' => 'O Off', 'AL' => 'AL Annual leave', 'SL' => 'SL Sick leave', 'CL' => 'CL Compassionate leave', 'ML' => 'ML Maternity leave', 'STL' => 'STL Study leave', 'IYC' => 'IYC International Year of the Child'] as $value => $label)<option value="{{ $value }}" @selected(($oldSchedule[$nurse->id][$day->format('Y-m-d')] ?? '') === $value)>{{ $value }}</option>@endforeach</select></td>
                           @endforeach
                         </tr>
                       @endforeach
@@ -76,8 +76,8 @@
             @endif
           </div>
           <div class="card-footer d-flex justify-content-between align-items-center no-print">
-            <a href="{{ route('nurse.rosters.index') }}" class="btn btn-light">Cancel</a>
-            <button class="btn btn-primary" @disabled($nurses->isEmpty())>Save draft roster</button>
+            <a href="{{ isset($roster) ? route('nurse.rosters.show', $roster) : route('nurse.rosters.index') }}" class="btn btn-light">Cancel</a>
+            <button class="btn btn-primary" @disabled($nurses->isEmpty())>{{ isset($roster) ? 'Save draft changes' : 'Save draft roster' }}</button>
           </div>
         </form>
       </div>
@@ -95,13 +95,19 @@
     });
   });
   let initialized = false;
-  const shiftOptions = [['', '—'], ['D', 'D'], ['M', 'M'], ['A', 'A'], ['N', 'N'], ['O', 'O'], ['AL', 'AL'], ['SL', 'SL']];
+  const shiftOptions = [['', '—'], ['DD', 'DD'], ['N', 'N'], ['O', 'O'], ['AL', 'AL'], ['SL', 'SL'], ['CL', 'CL'], ['ML', 'ML'], ['STL', 'STL'], ['IYC', 'IYC']];
   const startInput = document.getElementById('start_date');
   const endInput = document.getElementById('end_date');
   const body = document.getElementById('roster-body');
   const heading = document.getElementById('date-heading');
   const printPeriod = document.getElementById('print-period');
   if (!startInput || !endInput || !body || !heading) return;
+
+  const localIsoDate = date => [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, '0'),
+    String(date.getDate()).padStart(2, '0'),
+  ].join('-');
 
   const makeCell = (date, nurse, savedSchedule) => {
     const cell = document.createElement('td');
@@ -132,7 +138,7 @@
     const dates = [];
     for (const date = new Date(start); date <= end && dates.length <= 31; date.setDate(date.getDate() + 1)) {
       dates.push({
-        iso: date.toISOString().slice(0, 10),
+        iso: localIsoDate(date),
         day: date.getDate(),
         label: date.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }),
         weekday: date.toLocaleDateString(undefined, { weekday: 'short' }),

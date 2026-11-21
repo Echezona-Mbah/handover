@@ -59,7 +59,7 @@ class NursingStatisticSubmitted extends Notification
     private function details(): string
     {
         return sprintf(
-            'Admissions: %d; discharges: %d; transfers: %d; deaths: %d; beds occupied: %d; beds vacant: %d; clinic attendance: %d; specialized services: %d.%s',
+            'Admissions: %d; discharges: %d; transfers: %d; deaths: %d; beds occupied: %d; beds vacant: %d; clinic attendance: %d.%s',
             $this->statistic->admissions,
             $this->statistic->discharges,
             $this->statistic->transfers,
@@ -67,7 +67,6 @@ class NursingStatisticSubmitted extends Notification
             $this->statistic->bed_occupied,
             $this->statistic->bed_vacant,
             $this->statistic->clinic_attendance,
-            $this->statistic->specialized_service_count,
             filled($this->statistic->notes) ? ' Notes: '.\Illuminate\Support\Str::limit($this->statistic->notes, 500) : ''
         );
     }

@@ -20,7 +20,12 @@
                   <td>{{ $roster->title }}</td>
                   <td>{{ $roster->start_date?->format('d M Y') }} - {{ $roster->end_date?->format('d M Y') }}</td>
                   <td><span class="badge bg-primary">{{ $roster->status }}</span></td>
-                  <td><a class="btn btn-sm btn-outline-primary" href="{{ route('nurse.rosters.show', $roster) }}">View</a></td>
+                  <td class="text-nowrap">
+                    <a class="btn btn-sm btn-outline-primary" href="{{ route('nurse.rosters.show', $roster) }}">View</a>
+                    @if($roster->status === 'draft')
+                      <a class="btn btn-sm btn-outline-secondary" href="{{ route('nurse.rosters.edit', $roster) }}">Edit</a>
+                    @endif
+                  </td>
                 </tr>
               @empty
                 <tr><td colspan="4" class="text-center">No rosters created yet.</td></tr>

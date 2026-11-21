@@ -59,7 +59,170 @@ class NursingRosterController extends Controller
     public function store(Request $request)
     {
         $nurse = Auth::guard('nurse')->user();
+        [$validated, $rosterAssignments, $title] = $this->validateSchedule($request, $nurse);
 
+        $roster = DB::transaction(function () use ($nurse, $validated, $rosterAssignments, $title) {
+            $roster = NursingRoster::create([
+                'hospital_id' => $nurse->hospital_id,
+                'ward_id' => $nurse->ward_id,
+                'created_by' => $nurse->id,
+                'title' => $title,
+                'start_date' => $validated['start_date'],
+                'end_date' => $validated['end_date'],
+                'status' => 'draft',
+            ]);
+
+            $now = now();
+            $assignments = collect($rosterAssignments)->map(fn (array $assignment) => [
+                ...$assignment,
+                'nursing_roster_id' => $roster->id,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+            foreach ($assignments->chunk(100) as $chunk) {
+                NursingRosterAssignment::insert($chunk->all());
+            }
+
+            return $roster;
+        });
+
+        return redirect()->route('nurse.rosters.show', $roster)
+            ->with('success', 'Duty roster created successfully.');
+    }
+
+    public function edit(NursingRoster $roster)
+    {
+        $nurse = Auth::guard('nurse')->user();
+
+        if (! $this->belongsToNurseAssignment($roster, $nurse)) {
+            return redirect()->route('nurse.rosters.index')
+                ->with('error', 'You can only edit rosters for your assigned ward or clinic.');
+        }
+
+        if ($roster->status !== 'draft') {
+            return redirect()->route('nurse.rosters.show', $roster)
+                ->with('error', 'Only draft rosters can be edited.');
+        }
+
+        $nurses = Nurses::with('NursingRole')
+            ->where('hospital_id', $nurse->hospital_id)
+            ->where('ward_id', $nurse->ward_id)
+            ->where('status', 'Active')
+            ->orderBy('full_name')
+            ->get();
+        $schedule = $roster->assignments()
+            ->get(['nurse_id', 'duty_date', 'shift_type'])
+            ->groupBy('nurse_id')
+            ->map(fn ($assignments) => $assignments->mapWithKeys(fn (NursingRosterAssignment $assignment) => [
+                $assignment->duty_date->toDateString() => $assignment->shift_type === '—' ? '' : $assignment->shift_type,
+            ])->all())
+            ->all();
+        $startDate = $roster->start_date;
+        $endDate = $roster->end_date;
+        $days = collect(CarbonPeriod::create($startDate->toDateString(), $endDate->toDateString()));
+        $ward = $nurse->ward;
+        $hospital = $nurse->hospitals;
+
+        return view('parklane.nurses.digital_rosters.create', compact(
+            'roster', 'schedule', 'nurses', 'days', 'startDate', 'endDate', 'ward', 'hospital'
+        ));
+    }
+
+    public function update(Request $request, NursingRoster $roster)
+    {
+        $nurse = Auth::guard('nurse')->user();
+
+        if (! $this->belongsToNurseAssignment($roster, $nurse)) {
+            return redirect()->route('nurse.rosters.index')
+                ->with('error', 'You can only edit rosters for your assigned ward or clinic.');
+        }
+
+        if ($roster->status !== 'draft') {
+            return redirect()->route('nurse.rosters.show', $roster)
+                ->with('error', 'Only draft rosters can be edited.');
+        }
+
+        [$validated, $rosterAssignments, $title] = $this->validateSchedule($request, $nurse);
+
+        DB::transaction(function () use ($roster, $validated, $rosterAssignments, $title) {
+            $roster->update([
+                'title' => $title,
+                'start_date' => $validated['start_date'],
+                'end_date' => $validated['end_date'],
+            ]);
+
+            $existingAssignments = $roster->assignments()
+                ->get()
+                ->keyBy(fn (NursingRosterAssignment $assignment) => $assignment->nurse_id.'|'.$assignment->duty_date->toDateString());
+            $retainedIds = [];
+            $now = now();
+
+            foreach ($rosterAssignments as $assignment) {
+                $key = $assignment['nurse_id'].'|'.$assignment['duty_date'];
+                $existing = $existingAssignments->get($key);
+
+                if ($existing) {
+                    $existing->update([
+                        'shift_type' => $assignment['shift_type'],
+                        'updated_at' => $now,
+                    ]);
+                    $retainedIds[] = $existing->id;
+                } else {
+                    $newAssignment = $roster->assignments()->create($assignment);
+                    $retainedIds[] = $newAssignment->id;
+                }
+            }
+
+            $roster->assignments()->whereNotIn('id', $retainedIds)->delete();
+        });
+
+        return redirect()->route('nurse.rosters.show', $roster)
+            ->with('success', 'Draft roster updated. Submit it when you are ready for approval.');
+    }
+
+    public function show(NursingRoster $roster)
+    {
+        $nurse = Auth::guard('nurse')->user();
+
+        if (! $this->belongsToNurseAssignment($roster, $nurse)) {
+            return redirect()->route('nurse.rosters.index')
+                ->with('error', 'You can only view rosters for your assigned ward or clinic.');
+        }
+
+        $roster->load(['ward.hospital', 'creator', 'assignments.nurse.NursingRole']);
+
+        return view('parklane.nurses.digital_rosters.show', compact('roster'));
+    }
+
+    public function submit(NursingRoster $roster)
+    {
+        $nurse = Auth::guard('nurse')->user();
+
+        if (! $this->belongsToNurseAssignment($roster, $nurse)) {
+            return redirect()->route('nurse.rosters.index')
+                ->with('error', 'You can only submit rosters for your assigned ward or clinic.');
+        }
+
+        if ($roster->status !== 'draft') {
+            return back()->with('error', 'Only draft rosters can be submitted for approval.');
+        }
+
+        $roster->update([
+            'status' => 'submitted',
+            'submitted_at' => now(),
+        ]);
+
+        return back()->with('success', 'Duty roster submitted for approval.');
+    }
+
+    private function belongsToNurseAssignment(NursingRoster $roster, $nurse): bool
+    {
+        return (string) $roster->hospital_id === (string) $nurse->hospital_id
+            && (string) $roster->ward_id === (string) $nurse->ward_id;
+    }
+
+    private function validateSchedule(Request $request, object $nurse): array
+    {
         $validated = $request->validate([
             'title' => 'nullable|string|max:255',
             'start_date' => 'required|date',
@@ -79,7 +242,7 @@ class NursingRosterController extends Controller
         $schedule = Validator::make(['schedule' => $schedule], [
             'schedule' => 'required|array|min:1',
             'schedule.*' => 'required|array|min:1',
-            'schedule.*.*' => ['nullable', Rule::in(['', 'D', 'M', 'A', 'N', 'O', 'AL', 'SL'])],
+            'schedule.*.*' => ['nullable', Rule::in(['', 'DD', 'N', 'O', 'AL', 'SL', 'CL', 'ML', 'STL', 'IYC'])],
         ])->validate()['schedule'];
 
         $startDate = Carbon::parse($validated['start_date'])->startOfDay();
@@ -131,76 +294,13 @@ class NursingRosterController extends Controller
             throw ValidationException::withMessages(['schedule_json' => 'Select at least one shift before saving the roster.']);
         }
 
-        $title = $validated['title'] ?: sprintf(
+        $title = ($validated['title'] ?? null) ?: sprintf(
             'Duty Roster %s - %s to %s',
             $nurse->ward?->name ?? 'Ward',
             Carbon::parse($validated['start_date'])->format('d M Y'),
             Carbon::parse($validated['end_date'])->format('d M Y')
         );
 
-        $roster = DB::transaction(function () use ($nurse, $validated, $rosterAssignments, $title) {
-            $roster = NursingRoster::create([
-                'hospital_id' => $nurse->hospital_id,
-                'ward_id' => $nurse->ward_id,
-                'created_by' => $nurse->id,
-                'title' => $title,
-                'start_date' => $validated['start_date'],
-                'end_date' => $validated['end_date'],
-                'status' => 'draft',
-            ]);
-
-            $now = now();
-            $assignments = collect($rosterAssignments)->map(fn (array $assignment) => [
-                ...$assignment,
-                'nursing_roster_id' => $roster->id,
-                'created_at' => $now,
-                'updated_at' => $now,
-            ]);
-            foreach ($assignments->chunk(100) as $chunk) {
-                NursingRosterAssignment::insert($chunk->all());
-            }
-
-            return $roster;
-        });
-
-        return redirect()->route('nurse.rosters.show', $roster)
-            ->with('success', 'Duty roster created successfully.');
-    }
-
-    public function show(NursingRoster $roster)
-    {
-        $nurse = Auth::guard('nurse')->user();
-
-        if (! $this->belongsToNurseAssignment($roster, $nurse)) {
-            return redirect()->route('nurse.rosters.index')
-                ->with('error', 'You can only view rosters for your assigned ward or clinic.');
-        }
-
-        $roster->load(['ward.hospital', 'creator', 'assignments.nurse.NursingRole']);
-
-        return view('parklane.nurses.digital_rosters.show', compact('roster'));
-    }
-
-    public function submit(NursingRoster $roster)
-    {
-        $nurse = Auth::guard('nurse')->user();
-
-        if (! $this->belongsToNurseAssignment($roster, $nurse)) {
-            return redirect()->route('nurse.rosters.index')
-                ->with('error', 'You can only submit rosters for your assigned ward or clinic.');
-        }
-
-        $roster->update([
-            'status' => 'submitted',
-            'submitted_at' => now(),
-        ]);
-
-        return back()->with('success', 'Duty roster submitted for approval.');
-    }
-
-    private function belongsToNurseAssignment(NursingRoster $roster, $nurse): bool
-    {
-        return (string) $roster->hospital_id === (string) $nurse->hospital_id
-            && (string) $roster->ward_id === (string) $nurse->ward_id;
+        return [$validated, $rosterAssignments, $title];
     }
 }

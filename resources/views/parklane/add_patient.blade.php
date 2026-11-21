@@ -164,7 +164,7 @@ h5 {
                                           <div class="col-xxl-3 col-lg-4 col-sm-6">
                                             <div class="mb-3">
                                                 <label class="form-label" for="dob">Date of Birth <span class="text-danger">*</span></label>
-                                                <input type="date" class="form-control" id="dob" name="dob" value="{{ old('dob') }}" >
+                                                <input type="date" autocomplete="bday" max="{{ now()->toDateString() }}" class="form-control" id="dob" name="dob" value="{{ old('dob') }}" >
                                             </div>
                                           </div>
                                         
@@ -305,6 +305,30 @@ h5 {
                                             <div class="mb-3">
                                               <label class="form-label" for="a12">Address</label>
                                               <input type="text" class="form-control" name="address" value="{{ old('address') }}" id="a12" placeholder="Enter Address">
+                                            </div>
+                                          </div>
+                                          <div class="col-xxl-3 col-lg-4 col-sm-6">
+                                            <div class="mb-3">
+                                              <label class="form-label" for="home_town">Home town</label>
+                                              <input type="text" class="form-control" name="home_town" value="{{ old('home_town') }}" id="home_town" maxlength="255">
+                                            </div>
+                                          </div>
+                                          <div class="col-xxl-3 col-lg-4 col-sm-6">
+                                            <div class="mb-3">
+                                              <label class="form-label" for="next_of_kin_name">Next of kin name</label>
+                                              <input type="text" class="form-control" name="next_of_kin_name" value="{{ old('next_of_kin_name') }}" id="next_of_kin_name" maxlength="255">
+                                            </div>
+                                          </div>
+                                          <div class="col-xxl-3 col-lg-4 col-sm-6">
+                                            <div class="mb-3">
+                                              <label class="form-label" for="next_of_kin_phone">Next of kin phone</label>
+                                              <input type="tel" class="form-control" name="next_of_kin_phone" value="{{ old('next_of_kin_phone') }}" id="next_of_kin_phone" maxlength="30">
+                                            </div>
+                                          </div>
+                                          <div class="col-xxl-3 col-lg-4 col-sm-6">
+                                            <div class="mb-3">
+                                              <label class="form-label" for="next_of_kin_address">Next of kin address</label>
+                                              <input type="text" class="form-control" name="next_of_kin_address" value="{{ old('next_of_kin_address') }}" id="next_of_kin_address" maxlength="255">
                                             </div>
                                           </div>
 

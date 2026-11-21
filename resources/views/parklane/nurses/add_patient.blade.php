@@ -38,7 +38,7 @@
 
                     <div class="col-md-6 mb-3">
                       <label for="dob" class="form-label">Date of birth</label>
-                      <input id="dob" name="dob" type="date" max="{{ now()->toDateString() }}"
+                      <input id="dob" name="dob" type="date" autocomplete="bday" max="{{ now()->toDateString() }}"
                         value="{{ old('dob') }}" class="form-control @error('dob') is-invalid @enderror">
                       @error('dob') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
@@ -113,6 +113,30 @@
                       <textarea id="address" name="address" rows="2" maxlength="255"
                         class="form-control @error('address') is-invalid @enderror">{{ old('address') }}</textarea>
                       @error('address') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <label for="home_town" class="form-label">Home town</label>
+                      <input id="home_town" name="home_town" maxlength="255" value="{{ old('home_town') }}"
+                        class="form-control @error('home_town') is-invalid @enderror">
+                      @error('home_town') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <label for="next_of_kin_name" class="form-label">Next of kin name</label>
+                      <input id="next_of_kin_name" name="next_of_kin_name" maxlength="255" value="{{ old('next_of_kin_name') }}"
+                        class="form-control @error('next_of_kin_name') is-invalid @enderror">
+                      @error('next_of_kin_name') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <label for="next_of_kin_phone" class="form-label">Next of kin phone</label>
+                      <input id="next_of_kin_phone" name="next_of_kin_phone" type="tel" maxlength="30" value="{{ old('next_of_kin_phone') }}"
+                        class="form-control @error('next_of_kin_phone') is-invalid @enderror">
+                      @error('next_of_kin_phone') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <label for="next_of_kin_address" class="form-label">Next of kin address</label>
+                      <input id="next_of_kin_address" name="next_of_kin_address" maxlength="255" value="{{ old('next_of_kin_address') }}"
+                        class="form-control @error('next_of_kin_address') is-invalid @enderror">
+                      @error('next_of_kin_address') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
                   </div>
 

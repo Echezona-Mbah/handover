@@ -58,6 +58,10 @@ class PatientController extends Controller
         $validated = $request->validate([
             'full_name' => ['nullable', 'string', 'max:255'],
             'dob' => ['nullable', 'date', 'before_or_equal:today'],
+            'home_town' => ['nullable', 'string', 'max:255'],
+            'next_of_kin_name' => ['nullable', 'string', 'max:255'],
+            'next_of_kin_phone' => ['nullable', 'string', 'max:30'],
+            'next_of_kin_address' => ['nullable', 'string', 'max:255'],
             'gender' => ['nullable', Rule::in(['male', 'female'])],
             'email' => ['nullable', 'email', 'max:255', 'unique:patients,email'],
             'mobile_number' => ['nullable', 'string', 'max:15'],
@@ -465,6 +469,10 @@ class PatientController extends Controller
         $validated = $request->validate([
             'full_name' => ['required', 'string', 'max:255'],
             'dob' => ['nullable', 'date', 'before_or_equal:today'],
+            'home_town' => ['nullable', 'string', 'max:255'],
+            'next_of_kin_name' => ['nullable', 'string', 'max:255'],
+            'next_of_kin_phone' => ['nullable', 'string', 'max:30'],
+            'next_of_kin_address' => ['nullable', 'string', 'max:255'],
             'gender' => ['nullable', Rule::in(['male', 'female'])],
             'email' => ['nullable', 'email', 'max:255', Rule::unique('patients', 'email')->ignore($patient->id)],
             'mobile_number' => ['nullable', 'string', 'max:15'],

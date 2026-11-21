@@ -59,12 +59,32 @@
         @foreach($details as [$icon,$label,$value])<div class="col-6 col-md-4 col-xl-2"><div class="patient-kpi"><div class="kpi-icon"><i class="{{ $icon }}"></i></div><div class="kpi-label">{{ $label }}</div><div class="kpi-value">{{ $value }}</div></div></div>@endforeach
       </section>
       <section class="card clinical-card mb-4">
+        <div class="card-header"><h5 class="card-title"><i class="ri-contacts-line"></i>Patient and next-of-kin details</h5></div>
+        <div class="card-body row g-3">
+          <div class="col-md-4"><strong>Home town:</strong> {{ $patient->home_town ?: 'Not recorded' }}</div>
+          <div class="col-md-4"><strong>Next of kin:</strong> {{ $patient->next_of_kin_name ?: 'Not recorded' }}</div>
+          <div class="col-md-4"><strong>Next of kin phone:</strong> {{ $patient->next_of_kin_phone ?: 'Not recorded' }}</div>
+          <div class="col-12"><strong>Next of kin address:</strong> {{ $patient->next_of_kin_address ?: 'Not recorded' }}</div>
+        </div>
+      </section>
+      <section class="card clinical-card mb-4">
         <div class="card-header d-flex align-items-center justify-content-between"><h5 class="card-title"><i class="ri-heart-pulse-line"></i>Nursing process history</h5><a href="{{ route('nurse.nursing-process.create', $patient) }}" class="btn btn-sm btn-primary"><i class="ri-add-line"></i> Add record</a></div>
         <div class="card-body">
+          <details class="border rounded-3 p-3 mb-4">
+            <summary class="fw-semibold text-primary">Five-step nursing process quick guide</summary>
+            <div class="mt-3">
+              <details class="mb-2"><summary><strong>1. Assessment</strong></summary><p class="mt-2 mb-0">Collect and document relevant patient-reported information, observed findings, measurements, and safety needs.</p></details>
+              <details class="mb-2"><summary><strong>2. Nursing diagnosis</strong></summary><p class="mt-2 mb-0">Identify the patient's nursing need or response and support it with assessment evidence. Consult current NANDA-I terminology when used.</p></details>
+              <details class="mb-2"><summary><strong>3. Intervention</strong></summary><p class="mt-2 mb-0">Specify nursing actions, timing, monitoring, and coordination. Consult the current NIC reference when choosing a standardized intervention.</p></details>
+              <details class="mb-2"><summary><strong>4. Outcome</strong></summary><p class="mt-2 mb-0">Set a patient-centered measurable result, indicator, baseline, target, and timeframe. Consult the current NOC reference when using standardized outcomes.</p></details>
+              <details><summary><strong>5. Evaluation</strong></summary><p class="mt-2 mb-0">Compare the patient's response with the target, document the evidence, and record any change or follow-up required.</p></details>
+            </div>
+            <p class="small text-muted mt-3 mb-0">Framework references: NANDA-I; Nursing Interventions Classification (NIC), 8th edition (2024), by Cheryl M. Wagner, Howard K. Butcher, and Mary F. Clark; Nursing Outcomes Classification (NOC), 7th edition (2024), by Sue Moorhead, Elizabeth Swanson, and Marion Johnson. Use authorized current references and facility policy; these reminders are not a substitute for the classifications.</p>
+          </details>
           @forelse($nursingProcessRecords as $process)
             <article class="border-bottom pb-3 mb-3">
               <div class="d-flex justify-content-between gap-2"><strong>{{ $process->created_at->format('d M Y, g:i A') }}</strong><small class="text-muted">By {{ $process->nurse?->full_name ?? 'Nursing staff' }}</small></div>
-              @foreach(['assessment' => 'Assessment', 'diagnosis' => 'Nursing diagnosis', 'planning' => 'Outcomes and planning', 'implementation' => 'Implementation', 'evaluation' => 'Evaluation'] as $field => $label)
+              @foreach(['assessment' => 'Assessment', 'diagnosis' => 'Nursing diagnosis', 'implementation' => 'Intervention', 'planning' => 'Outcome', 'evaluation' => 'Evaluation'] as $field => $label)
                 <p class="mb-1 mt-2"><strong>{{ $label }}:</strong> <span class="text-break">{{ $process->$field }}</span></p>
               @endforeach
             </article>

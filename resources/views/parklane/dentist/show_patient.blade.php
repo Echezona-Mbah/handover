@@ -302,6 +302,19 @@
                       <div class="fw-medium text-break">{{ $patient->address ?: 'Not recorded' }}</div>
                     </div>
                   </div>
+                  <div class="col-md-6">
+                    <div class="border rounded-3 p-3 h-100">
+                      <div class="small text-muted mb-1"><i class="ri-map-pin-line me-1"></i> Home town</div>
+                      <div class="fw-medium text-break">{{ $patient->home_town ?: 'Not recorded' }}</div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="border rounded-3 p-3 h-100">
+                      <div class="small text-muted mb-1"><i class="ri-user-line me-1"></i> Next of kin</div>
+                      <div class="fw-medium text-break">{{ $patient->next_of_kin_name ?: 'Not recorded' }}{{ $patient->next_of_kin_phone ? ' · '.$patient->next_of_kin_phone : '' }}</div>
+                      <div class="fw-medium text-break">{{ $patient->next_of_kin_address ?: '' }}</div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>

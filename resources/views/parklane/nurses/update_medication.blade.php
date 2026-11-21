@@ -155,7 +155,7 @@ h5 {
                                           <div class="col-xxl-3 col-lg-4 col-sm-6">
                                             <div class="mb-3">
                                                 <label class="form-label" for="a1">Medication Name<span class="text-danger">*</span></label>
-                                                <input type="text" class="form-control medication-name-input" data-suggestions-url="{{ route('nurse.medication-suggestions') }}" id="a1" name="medication" placeholder="Enter Medication Name" value="{{ old('medication',  $medication->medication) }}" >
+                                                <input type="text" class="form-control medication-name-input" data-suggestions-url="{{ route('nurse.medication-suggestions', [], false) }}" id="a1" name="medication" placeholder="Enter Medication Name" value="{{ old('medication',  $medication->medication) }}" >
                                             </div>
                                           </div>
 
@@ -223,7 +223,7 @@ h5 {
                                               <a href="" type="button" class="btn btn-outline-secondary">
                                                 Cancel
                                               </a>
-                                              <button type="submit" class="btn btn-primary">Create Patient</button>
+                                              <button type="submit" class="btn btn-primary">Update Medication</button>
                                               {{-- <a href="submit" type="button" class="btn btn-primary">
                                                 Create Patient
                                               </a> --}}

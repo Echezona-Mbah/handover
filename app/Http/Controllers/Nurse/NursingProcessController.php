@@ -29,13 +29,17 @@ class NursingProcessController extends Controller
         $validated = $request->validate([
             'assessment' => ['required', 'string', 'max:10000'],
             'diagnosis' => ['required', 'string', 'max:10000'],
-            'planning' => ['required', 'string', 'max:10000'],
-            'implementation' => ['required', 'string', 'max:10000'],
+            'intervention' => ['required', 'string', 'max:10000'],
+            'outcome' => ['required', 'string', 'max:10000'],
             'evaluation' => ['required', 'string', 'max:10000'],
         ]);
 
         NursingProcessRecord::create([
-            ...$validated,
+            'assessment' => $validated['assessment'],
+            'diagnosis' => $validated['diagnosis'],
+            'planning' => $validated['outcome'],
+            'implementation' => $validated['intervention'],
+            'evaluation' => $validated['evaluation'],
             'hospital_id' => $nurse->hospital_id,
             'ward_id' => $nurse->ward_id,
             'patient_id' => $patient->id,

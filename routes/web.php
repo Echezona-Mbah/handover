@@ -393,9 +393,6 @@ Route::post('/nurse/reset-password', [NursePasswordController::class, 'resetPass
 
 Route::middleware(['authNurse'])->group(function () {
     Route::get('/nurse/medication-suggestions', MedicationSuggestionController::class)->name('nurse.medication-suggestions');
-    Route::get('/nurse/queries', [NursingQueryController::class, 'index'])->name('nurse.queries.index');
-    Route::post('/nurse/queries/{query}/respond', [NursingQueryController::class, 'respond'])->name('nurse.queries.respond');
-    Route::post('/nurse/queries/{query}/close', [NursingQueryController::class, 'close'])->name('nurse.queries.close');
     Route::post('/nurse/logout', [NurseDashboardController::class, 'logout'])->name('nurse.logout');
     Route::get('/nurse/dashboard', [NurseDashboardController::class, 'indexNurse'])->name('nurse.dashboard');
     Route::get('/nurse/notifications', [NurseNotificationController::class, 'index'])->name('nurse.notifications.index');
@@ -446,6 +443,8 @@ Route::middleware(['authNurse'])->group(function () {
     Route::get('/nurse/rosters', [NursingRosterController::class, 'index'])->name('nurse.rosters.index');
     Route::get('/nurse/rosters/create', [NursingRosterController::class, 'create'])->name('nurse.rosters.create');
     Route::post('/nurse/rosters', [NursingRosterController::class, 'store'])->name('nurse.rosters.store');
+    Route::get('/nurse/rosters/{roster}/edit', [NursingRosterController::class, 'edit'])->name('nurse.rosters.edit');
+    Route::put('/nurse/rosters/{roster}', [NursingRosterController::class, 'update'])->name('nurse.rosters.update');
     Route::get('/nurse/rosters/{roster}', [NursingRosterController::class, 'show'])->name('nurse.rosters.show');
     Route::post('/nurse/rosters/{roster}/submit', [NursingRosterController::class, 'submit'])->name('nurse.rosters.submit');
 

@@ -138,7 +138,7 @@
                         <div class="col-xxl-3 col-lg-4 col-sm-6">
                           <div class="mb-3">
                             <label class="form-label">Medication Name<span class="text-danger">*</span></label>
-                            <input type="text" class="form-control medication-input" data-suggestions-url="{{ route('doctor.medication-suggestions') }}" name="medication[]" placeholder="Enter medication name" autocomplete="off">
+                            <input type="text" class="form-control medication-input" data-suggestions-url="{{ route('doctor.medication-suggestions', [], false) }}" name="medication[]" placeholder="Enter medication name" autocomplete="off">
                             <div class="list-group suggestions-box"></div>
                           </div>
                         </div>

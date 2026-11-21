@@ -10,6 +10,7 @@
       </div>
       <div class="app-body">
         @if(session('success'))<div class="alert alert-success no-print">{{ session('success') }}</div>@endif
+        @if(session('error'))<div class="alert alert-warning no-print">{{ session('error') }}</div>@endif
         <div class="card">
           <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
             <div><h5 class="card-title mb-1">{{ $roster->title }}</h5><small>{{ $roster->ward?->hospital?->name ?? 'Hospital' }} · {{ $roster->ward?->name ?? 'Ward' }} · Prepared by {{ $roster->creator?->full_name ?? 'Nurse' }}</small></div>
@@ -19,7 +20,8 @@
             @include('parklane.nursing_admin._roster_matrix', ['roster' => $roster])
           </div>
           @if($roster->status === 'draft')
-            <div class="card-footer text-end no-print">
+            <div class="card-footer d-flex justify-content-between no-print">
+              <a href="{{ route('nurse.rosters.edit', $roster) }}" class="btn btn-outline-primary">Edit draft</a>
               <form method="POST" action="{{ route('nurse.rosters.submit', $roster) }}">@csrf<button class="btn btn-primary">Submit for Approval</button></form>
             </div>
           @endif

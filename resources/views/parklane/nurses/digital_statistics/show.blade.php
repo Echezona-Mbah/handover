@@ -13,7 +13,7 @@
               <tbody>
                 <tr><th>Ward</th><td>{{ $statistic->ward->name ?? 'N/A' }}</td></tr>
                 <tr><th>Submitted by</th><td>{{ $statistic->nurse->full_name ?? 'N/A' }}</td></tr>
-                @foreach(['admissions','discharges','transfers','deaths','bed_occupied','bed_vacant','clinic_attendance','specialized_service_count'] as $field)
+                @foreach(['admissions','discharges','transfers','deaths','bed_occupied','bed_vacant','clinic_attendance'] as $field)
                   <tr><th>{{ ucwords(str_replace('_', ' ', $field)) }}</th><td>{{ $statistic->{$field} }}</td></tr>
                 @endforeach
                 <tr><th>Verified</th><td>{{ $statistic->verified_at ? $statistic->verified_at->format('d M Y g:i A') : 'Pending verification' }}</td></tr>

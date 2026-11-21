@@ -33,6 +33,8 @@
               <div class="col-md-6"><strong>Allergies:</strong><p class="mb-0">{{ $patient->allergies ?: 'None recorded' }}</p></div>
               <div class="col-md-6"><strong>Current medications:</strong><p class="mb-0">{{ $patient->current_medications ?: 'None recorded' }}</p></div>
               <div class="col-12"><strong>Address:</strong><p class="mb-0">{{ $patient->address ?: '—' }}{{ $patient->city ? ', '.$patient->city : '' }}{{ $patient->state ? ', '.$patient->state : '' }}</p></div>
+              <div class="col-md-6"><strong>Home town:</strong><p class="mb-0">{{ $patient->home_town ?: '—' }}</p></div>
+              <div class="col-md-6"><strong>Next of kin:</strong><p class="mb-0">{{ $patient->next_of_kin_name ?: '—' }}{{ $patient->next_of_kin_phone ? ' · '.$patient->next_of_kin_phone : '' }}</p><p class="mb-0">{{ $patient->next_of_kin_address ?: '' }}</p></div>
             </div>
           </div>
         </div>
@@ -54,7 +56,7 @@
             @forelse($nursingProcessRecords as $process)
               <article class="border-bottom pb-3 mb-3">
                 <div class="d-flex justify-content-between gap-2"><strong>{{ $process->created_at->format('d M Y, g:i A') }}</strong><small class="text-muted">By {{ $process->nurse?->full_name ?? 'Nursing staff' }}</small></div>
-                @foreach(['assessment' => 'Assessment', 'diagnosis' => 'Nursing diagnosis', 'planning' => 'Outcomes and planning', 'implementation' => 'Implementation', 'evaluation' => 'Evaluation'] as $field => $label)
+                @foreach(['assessment' => 'Assessment', 'diagnosis' => 'Nursing diagnosis', 'implementation' => 'Intervention', 'evaluation' => 'Evaluation'] as $field => $label)
                   <p class="mb-1 mt-2"><strong>{{ $label }}:</strong> <span class="text-break">{{ $process->$field }}</span></p>
                 @endforeach
               </article>

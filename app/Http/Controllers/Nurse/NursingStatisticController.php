@@ -51,7 +51,6 @@ class NursingStatisticController extends Controller
             'bed_occupied' => 'required|integer|min:0',
             'bed_vacant' => 'required|integer|min:0',
             'clinic_attendance' => 'required|integer|min:0',
-            'specialized_service_count' => 'required|integer|min:0',
             'notes' => 'nullable|string',
             'ward_ids' => 'required|array|min:1',
             'ward_ids.*' => [

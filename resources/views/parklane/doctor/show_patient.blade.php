@@ -492,6 +492,19 @@
                       <div class="fw-semibold">{{ $patient->address ?? 'N/A' }}</div>
                     </div>
                   </div>
+                  <div class="col-md-6">
+                    <div class="detail-tile">
+                      <small>Home town</small>
+                      <div class="fw-semibold">{{ $patient->home_town ?? 'N/A' }}</div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="detail-tile">
+                      <small>Next of kin</small>
+                      <div class="fw-semibold">{{ $patient->next_of_kin_name ?? 'N/A' }}{{ $patient->next_of_kin_phone ? ' · '.$patient->next_of_kin_phone : '' }}</div>
+                      <div>{{ $patient->next_of_kin_address ?? '' }}</div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
