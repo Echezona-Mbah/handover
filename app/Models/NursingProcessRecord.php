@@ -16,7 +16,15 @@ class NursingProcessRecord extends Model
         'planning',
         'implementation',
         'evaluation',
+        'structured_data',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'structured_data' => 'array',
+        ];
+    }
 
     public function patient()
     {

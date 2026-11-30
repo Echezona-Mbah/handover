@@ -396,6 +396,7 @@ Route::middleware(['authNurse'])->group(function () {
     Route::post('/nurse/logout', [NurseDashboardController::class, 'logout'])->name('nurse.logout');
     Route::get('/nurse/dashboard', [NurseDashboardController::class, 'indexNurse'])->name('nurse.dashboard');
     Route::get('/nurse/notifications', [NurseNotificationController::class, 'index'])->name('nurse.notifications.index');
+    Route::post('/nurse/notifications/read-all', [NurseNotificationController::class, 'markAllAsRead'])->name('nurse.notifications.read-all');
     Route::post('/nurse/notifications/{notification}/read', [NurseNotificationController::class, 'markAsRead'])->name('nurse.notifications.read');
     Route::post('/nurse/notifications/{notification}/acknowledge', [NurseNotificationController::class, 'acknowledge'])->name('nurse.notifications.acknowledge');
     Route::get('/nurse/profile', [NurseController::class, 'editProfile'])->name('nurse.profile');
@@ -418,7 +419,10 @@ Route::middleware(['authNurse'])->group(function () {
     Route::get('/nurse/patients/{patient}/edit', [NursePatientController::class, 'editPatient'])->name('nurse.patients.edit');
     Route::put('/nurse/patients/{patient}', [NursePatientController::class, 'updatePatient'])->name('nurse.patients.update');
     Route::get('/nurse/patients/{patient}/nursing-process/create', [NursingProcessController::class, 'create'])->name('nurse.nursing-process.create');
+    Route::get('/nurse/patients/{patient}/nursing-process/{record}/edit', [NursingProcessController::class, 'edit'])->name('nurse.nursing-process.edit');
+    Route::post('/nurse/patients/{patient}/nursing-process/draft', [NursingProcessController::class, 'saveDraft'])->name('nurse.nursing-process.draft');
     Route::post('/nurse/patients/{patient}/nursing-process', [NursingProcessController::class, 'store'])->name('nurse.nursing-process.store');
+    Route::put('/nurse/patients/{patient}/nursing-process/{record}', [NursingProcessController::class, 'update'])->name('nurse.nursing-process.update');
 
     Route::get('/nurse/patient/plan/{patient}', [NursePatientController::class, 'store'])->name('nurse.patients.plan');
     Route::post('/nurse/patient/medication/store', [NursePatientController::class, 'storeMedication'])->name('nurse.medicationsstore');

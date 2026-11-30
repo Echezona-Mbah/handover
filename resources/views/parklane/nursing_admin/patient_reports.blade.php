@@ -16,13 +16,14 @@
             <div class="row g-3">
               <div class="col-md-4"><strong>Ward:</strong> {{ $patient->ward?->name ?? '—' }}</div>
               <div class="col-md-4"><strong>Patient number:</strong> {{ $patient->pt_number ?? $patient->patient_number ?? '—' }}</div>
-              <div class="col-md-4"><strong>Status:</strong> {{ $patient->status ?? 'Active' }}</div>
+              <div class="col-md-4"><strong>Patient status:</strong> {{ $patient->status ?? 'Active' }}</div>
               <div class="col-md-4"><strong>Date of birth:</strong> {{ $patient->dob ?? '—' }}</div>
               <div class="col-md-4"><strong>Gender:</strong> {{ ucfirst($patient->gender ?? '—') }}</div>
               <div class="col-md-4"><strong>Phone:</strong> {{ $patient->mobile_number ?? '—' }}</div>
               <div class="col-md-4"><strong>Email:</strong> {{ $patient->email ?? '—' }}</div>
               <div class="col-md-4"><strong>Blood group:</strong> {{ $patient->blood_group ?? '—' }}</div>
               <div class="col-md-4"><strong>Blood pressure:</strong> {{ $patient->blood_pressure ?? '—' }}</div>
+              <div class="col-md-4"><strong>Sugar level:</strong> {{ $patient->sugar_level ?? '—' }}</div>
               <div class="col-md-4"><strong>Urgency:</strong> {{ ucfirst($patient->urgency_status ?? 'routine') }}</div>
               <div class="col-md-4"><strong>Marital status:</strong> {{ $patient->marital_status ?? '—' }}</div>
               <div class="col-md-4"><strong>Occupation:</strong> {{ $patient->occupation ?? '—' }}</div>
@@ -51,14 +52,37 @@
           </div></div></div>
         </div>
         <div class="card mb-4">
-          <div class="card-header"><h5 class="card-title mb-0">Nursing process history ({{ $nursingProcessRecords->count() }})</h5></div>
+          <div class="card-header"><h5 class="card-title mb-0">Nursing care plans and process history ({{ $nursingProcessRecords->count() }})</h5></div>
           <div class="card-body">
+            @if($activeNursingProcessDraft)
+              <section class="alert alert-info">
+                <h6 class="mb-1">Shared draft in progress · {{ ucfirst($activeNursingProcessDraft->current_stage) }}</h6>
+                <p class="small mb-2">Last saved {{ $activeNursingProcessDraft->updated_at->format('d M Y, g:i A') }}@if($activeNursingProcessDraft->updatedByNurse) by {{ $activeNursingProcessDraft->updatedByNurse->full_name }}@endif</p>
+                <details>
+                  <summary class="fw-semibold">Review saved draft answers</summary>
+                  <div class="mt-2">
+                    @include('parklane.nurses.partials.nursing_process_structured', ['structuredData' => $activeNursingProcessDraft->data ?? []])
+                  </div>
+                </details>
+              </section>
+            @endif
             @forelse($nursingProcessRecords as $process)
-              <article class="border-bottom pb-3 mb-3">
-                <div class="d-flex justify-content-between gap-2"><strong>{{ $process->created_at->format('d M Y, g:i A') }}</strong><small class="text-muted">By {{ $process->nurse?->full_name ?? 'Nursing staff' }}</small></div>
-                @foreach(['assessment' => 'Assessment', 'diagnosis' => 'Nursing diagnosis', 'implementation' => 'Intervention', 'evaluation' => 'Evaluation'] as $field => $label)
-                  <p class="mb-1 mt-2"><strong>{{ $label }}:</strong> <span class="text-break">{{ $process->$field }}</span></p>
-                @endforeach
+              <article class="border rounded-3 p-3 mb-3">
+                <div class="mb-2"><strong>Saved care plan</strong><div class="small text-muted">{{ $process->created_at->format('d M Y, g:i A') }} · By {{ $process->nurse?->full_name ?? 'Nursing staff' }}</div></div>
+                <details>
+                  <summary class="fw-semibold">View full care-plan details</summary>
+                  <div class="mt-3">
+                    @if(is_array($process->structured_data) && $process->structured_data !== [])
+                      @include('parklane.nurses.partials.nursing_process_structured', ['structuredData' => $process->structured_data])
+                    @else
+                      @foreach(['assessment' => 'Assessment', 'diagnosis' => 'Nursing diagnosis', 'implementation' => 'Intervention', 'planning' => 'Outcome', 'evaluation' => 'Evaluation'] as $field => $label)
+                        @if($process->$field)
+                          <p class="mb-1 mt-2"><strong>{{ $label }}:</strong> <span class="text-break" style="white-space:pre-line">{{ $process->$field }}</span></p>
+                        @endif
+                      @endforeach
+                    @endif
+                  </div>
+                </details>
               </article>
             @empty<p class="text-muted mb-0">No nursing-process records have been saved for this patient.</p>@endforelse
           </div>

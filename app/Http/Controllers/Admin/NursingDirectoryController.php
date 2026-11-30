@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\NursingProcessDraft;
 use App\Models\NursingReport;
 use App\Models\Patient;
 use App\Models\Ward;
@@ -57,8 +58,14 @@ class NursingDirectoryController extends Controller
             ->get();
         $medications = \App\Models\Medication::where('patient_id', $patient->id)->latest()->get();
         $nursingProcessRecords = $patient->nursingProcessRecords()->with('nurse')->get();
+        $activeNursingProcessDraft = NursingProcessDraft::query()
+            ->where('patient_id', $patient->id)
+            ->where('status', 'draft')
+            ->with('updatedByNurse')
+            ->latest('id')
+            ->first();
 
-        return view('parklane.nursing_admin.patient_reports', compact('patient', 'reports', 'handoverNotes', 'medications', 'nursingProcessRecords'));
+        return view('parklane.nursing_admin.patient_reports', compact('patient', 'reports', 'handoverNotes', 'medications', 'nursingProcessRecords', 'activeNursingProcessDraft'));
     }
 
     public function nurses(Request $request)
